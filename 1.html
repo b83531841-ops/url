@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>WebDesk</title>
+<meta name="claude:search" content="WebDesk is a browser-based desktop with sign up and sign in, a global chat room, direct messages, a simple web browser window, a calculator and notes. Windows can be dragged around like a desktop operating system. Similar to a web OS or school-style web desktop.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#1d4ed8;--bg2:#7c3aed;--surf:#fff;--text:#111827;--mut:#6b7280;--bd:#e5e7eb;--acc:#2563eb;--bar:rgba(17,24,39,.85);--box:#f3f4f6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surf:#1f2937;--text:#f3f4f6;--mut:#9ca3af;--bd:#374151;--box:#111827}}
+:root[data-theme="dark"]{--surf:#1f2937;--text:#f3f4f6;--mut:#9ca3af;--bd:#374151;--box:#111827}
+html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);background:#111;overflow:hidden}
+*{box-sizing:border-box}button,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--box);color:var(--text);border-radius:8px;padding:6px 10px}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+input{border:1px solid var(--bd);background:var(--box);color:var(--text);border-radius:8px;padding:8px;width:100%}
+#auth{position:fixed;inset:0;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(135deg,var(--bg1),var(--bg2));z-index:99;padding:16px}
+.card{margin:auto;background:var(--surf);border-radius:16px;padding:24px;width:100%;max-width:360px;box-shadow:0 10px 40px #0005}
+.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1}.tabs .on{background:var(--acc);color:#fff}
+.card label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}.err{color:#dc2626;font-size:13px;min-height:18px;margin-top:8px}
+#desk{position:fixed;inset:0;background:linear-gradient(135deg,var(--bg1),var(--bg2));display:none}
+#icons{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;display:grid;gap:10px}
+.ic{width:76px;text-align:center;color:#fff;font-size:12px;cursor:pointer;user-select:none}.ic b{display:block;font-size:34px;font-weight:400}
+.slot{border:1px dashed var(--bd);border-radius:10px;padding:8px;margin:6px 0}.win.max{border-radius:0}.tb div{display:flex;gap:2px}.win{position:absolute;background:var(--surf);border-radius:10px;box-shadow:0 8px 30px #0006;display:flex;flex-direction:column;overflow:hidden;min-width:260px;max-width:100vw}
+.tb{background:var(--bar);color:#fff;padding:7px 10px;display:flex;justify-content:space-between;cursor:move;touch-action:none;user-select:none;font-size:14px}
+.tb span{cursor:pointer;padding:0 6px}.body{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#task{position:absolute;left:0;right:0;bottom:0;height:46px;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bar);display:flex;align-items:center;gap:6px;padding-left:8px;overflow-x:auto;color:#fff;z-index:50;box-sizing:content-box}
+#task button{background:#ffffff22;color:#fff;border:0;white-space:nowrap}
+.msgs{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.m{background:var(--box);border-radius:10px;padding:6px 10px;max-width:85%;word-break:break-word;font-size:14px}.m.me{align-self:flex-end;background:var(--acc);color:#fff}.m small{display:block;opacity:.7;font-size:11px}
+.row{display:flex;gap:6px;padding:8px;border-top:1px solid var(--bd)}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}.calc button{padding:14px 0;font-size:18px}
+#cd{margin:8px 8px 0;background:var(--box);border-radius:8px;padding:10px;text-align:right;font-size:26px;min-height:46px;overflow:hidden}
+iframe{flex:1;border:0;background:#fff;width:100%}textarea{flex:1;border:0;background:var(--surf);color:var(--text);padding:10px;font:inherit;resize:none}
+.note{color:var(--mut);font-size:12px;padding:6px 10px}
+@media (max-height:620px){.card{padding:14px}.card label{margin:6px 0 2px}.card h2{font-size:18px}}
+</style></head><body>
+<div id="auth"><div class="card"><h2 style="margin:0">🖥️ WebDesk</h2>
+<div class="tabs"><button id="tin" class="on" type="button" onclick="tab(0)">Sign in</button><button id="tup" type="button" onclick="tab(1)">Sign up</button></div>
+<div id="pin"><label>Username</label><input id="lu" autocomplete="username"><label>Password</label><input id="lp" type="password" autocomplete="current-password"><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="rm" style="width:auto">Remember me on this device</label><button class="p" id="goin" type="button" onclick="window.doLogin&&doLogin()" style="width:100%;margin-top:12px">Sign in</button><p class="note" style="padding:8px 0 0;text-align:center">No account? <a href="#" onclick="tab(1);return false">Sign up</a></p></div>
+<div id="pup" style="display:none"><label>Username (letters, numbers, _)</label><input id="un" maxlength="20" autocomplete="username"><label>Password (6+ characters)</label><input id="pw" type="password" autocomplete="new-password"><label>Confirm password</label><input id="pw2" type="password" autocomplete="new-password"><label>Profile color</label><input id="uc" type="color" value="#2563eb" style="height:40px;padding:2px">
+<button class="p" id="mk" type="button" onclick="window.doSignup&&doSignup()" style="width:100%;margin-top:14px">Create account</button><p class="note" style="padding:8px 0 0;text-align:center">Have an account? <a href="#" onclick="tab(0);return false">Sign in</a></p></div><div class="err" id="err"></div>
+<p class="note" style="padding:0;margin-top:10px" id="conn"></p><p class="note" style="padding:0"><a href="#" onclick="connect();return false">Retry connection</a></p><p class="note" style="padding:0;display:none" id="manlink"><a href="#" onclick="document.getElementById('manbox').style.display='block';mkOffer();return false">Join a host on another device (code)</a></p><div id="manbox" style="display:none"><label>1. Send this code to the admin</label><textarea id="mo" readonly style="display:block;width:100%;height:60px;border:1px solid var(--bd);font-size:11px"></textarea><button type="button" onclick="cp('mo')">Copy</button><label>2. Paste the admin's reply code</label><textarea id="ma" style="display:block;width:100%;height:60px;border:1px solid var(--bd);font-size:11px"></textarea><button class="p" id="mj" type="button" style="width:100%;margin-top:8px">Connect</button></div><p class="note" style="padding:0"><a href="#" onclick="document.getElementById('hostbox').style.display='block';return false">Host from this device (admin)</a></p><div id="hostbox" style="display:none"><label>Admin code</label><input id="ac" type="password" autocomplete="off"><button class="p" id="bh" type="button" style="width:100%;margin-top:8px">Start hosting</button><p class="note" style="padding:6px 0 0">First time: the code you type becomes your admin code. This device keeps everyone's accounts and chats while this page stays open. Everyone else joins it automatically.</p></div></div></div>
+<div id="desk"><div id="icons"></div><div id="task"><button id="fs">⛶ Fullscreen</button><span id="modeb" style="color:#fff;font-size:12px;opacity:.85;white-space:nowrap"></span><button id="out">⏻ Sign out</button></div></div>
+<script>
+window.onerror=m=>{const e=document.getElementById('err');if(e)e.textContent='Error: '+m};
+const $=s=>document.querySelector(s);let uid=null,me=null,profiles={},z=10,wc=0,TOK=null,userIv=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uname=id=>(profiles[id]&&profiles[id].name)||id||'Someone';
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const err=m=>$('#err').textContent=m||'';
+const cfg={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+let MODE='none',TOKKEY='wd_tok_p';
+const SH=(()=>{const L={},ch=[];let bc=null;try{bc=new BroadcastChannel('webdesk1')}catch(e){}
+ const fire=(t,d)=>(L[t]||[]).slice().forEach(f=>{try{f({topic:t,data:d})}catch(e){}});
+ if(bc)bc.onmessage=e=>{if(e.data)fire(e.data.t,e.data.d)};
+ return{emit:async(t,d)=>{if(bc)bc.postMessage({t,d});const x=JSON.stringify({t,d});ch.forEach(c=>{if(c.readyState=='open')try{c.send(x)}catch(e){}})},
+  on:(t,f)=>{(L[t]=L[t]||[]).push(f);return()=>{L[t]=(L[t]||[]).filter(y=>y!==f)}},
+  add(c){ch.push(c);c.onmessage=e=>{try{const m=JSON.parse(e.data);fire(m.t,m.d)}catch(x){}};c.onclose=()=>{const i=ch.indexOf(c);if(i>=0)ch.splice(i,1)}}}})();
+let R=null;const getRoom=async()=>{if(!R){try{R=window.claude&&claude.use?await claude.use('room'):null}catch(e){}if(!R)R=SH}return R};
+const sendBig=async(topic,cid,s)=>{const P=2500,n=Math.ceil(s.length/P);for(let k=0;k<n;k++){await R.emit(topic,{cid,k,n,p:s.slice(k*P,(k+1)*P)});await wait(40)}};
+const hearBig=(topic,fn)=>{const buf={};return R.on(topic,m=>{const d=m.data||{};if(typeof d.cid!='string'||!(d.n>0&&d.n<20))return;const b=buf[d.cid]=buf[d.cid]||{};b[d.k]=String(d.p);if(Object.keys(b).length==d.n){delete buf[d.cid];let s='';for(let i=0;i<d.n;i++)s+=b[i]||'';fn(d.cid,s)}})};
+const ecdh={name:'ECDH',namedCurve:'P-256'};
+const ab2b=b=>{let t='',u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)},b2ab=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const deriveKey=async(priv,pubRaw)=>crypto.subtle.deriveKey({name:'ECDH',public:await crypto.subtle.importKey('raw',b2ab(pubRaw),ecdh,false,[])},priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+async function enc(key,o){const iv=crypto.getRandomValues(new Uint8Array(12));return ab2b(iv)+'.'+ab2b(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o))))}
+async function dec(key,t){const [a,c]=t.split('.');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b2ab(a)},key,b2ab(c))))}
+let HPRIV=null,HPUB='';const hKeys={},hSeen=new Set();
+async function hServe(mid,t){try{if(!HPRIV||t.length>20000)return;const [cid,cpub,e]=t.split('|'),kk=cid+cpub;if(!e)return;let key=hKeys[kk];if(!key){if(Object.keys(hKeys).length>300)for(const k in hKeys)delete hKeys[k];key=hKeys[kk]=await deriveKey(HPRIV,cpub)}
+ const q=await dec(key,e),sk=kk+q.i;if(hSeen.has(sk))return;hSeen.add(sk);if(hSeen.size>5000)hSeen.clear();
+ let r=500,j={error:'Host error'};try{[r,j]=await H(String(q.p),String(q.m||'GET'),q.d,q.t,false)}catch(x){}
+ await sendBig('res',rnd(6),cid+'|'+await enc(key,{i:q.i,s:r,j}))}catch(e){}}
+const fin=(s,j)=>{if(s>=400){if(TOK&&(s==403||j.error=='Not signed in.'))kicked(j.error=='Not signed in.'?'Your session ended. Please sign in again.':j.error);throw new Error(j.error||('Error '+s))}return j};
+let CH=null,CONN=null,rid=0,pending={},CK=null,CID='',CPUB='',UNRES=null;
+async function api(path,method,data){
+ if(MODE=='host'){const [s,j]=await H(path,method||'GET',data,null,true);return fin(s,j)}
+ if(MODE=='p2p'){if(!CK)await (CONN=CONN||p2pConnect().finally(()=>{CONN=null}));
+  const r=await new Promise((ok,no)=>{const i=++rid,t=setTimeout(()=>{delete pending[i];CK=null;no(new Error('The host device is not responding.'))},15000);pending[i]=m=>{clearTimeout(t);ok(m)};enc(CK,{i,p:path,m:method||'GET',d:data,t:TOK}).then(x=>sendBig('req',rnd(6),CID+'|'+CPUB+'|'+x)).catch(e=>{clearTimeout(t);delete pending[i];no(e)})});return fin(r.s,r.j)}
+ throw new Error('No admin host is online.')}
+const b64=d=>btoa(unescape(encodeURIComponent(JSON.stringify(d)))),unb64=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+const gathered=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,4000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})});
+async function p2pConnect(){await getRoom();const hk=await hostOnline();if(!hk)throw new Error('No admin host is online.');
+ const kp=await crypto.subtle.generateKey(ecdh,false,['deriveKey']);const pub=ab2b(await crypto.subtle.exportKey('raw',kp.publicKey));
+ const key=await deriveKey(kp.privateKey,hk),cid=rnd(8);if(UNRES)UNRES();
+ UNRES=hearBig('res',(m,t)=>{const x=t.indexOf('|');if(t.slice(0,x)!==cid)return;dec(key,t.slice(x+1)).then(r=>{const f=pending[r.i];if(f){delete pending[r.i];f(r)}}).catch(()=>{})});CID=cid;CPUB=pub;CK=key}
+/* ---- host device: this page acts as the server ---- */
+const te=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),rnd=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
+async function hashPw(pw,salt){const k=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode(salt),iterations:100000,hash:'SHA-256'},k,256))}
+let HDB=null,HOSTTOK=null,seen={},fails={},hsave=null;
+const hFlush=()=>{if(HDB){clearTimeout(hsave);hsave=null;ls.set('wd_hostdb',JSON.stringify(HDB))}};
+const hSave=()=>{clearTimeout(hsave);hsave=setTimeout(hFlush,150)};
+addEventListener('pagehide',()=>{if(hsave)hFlush()});addEventListener('beforeunload',()=>{if(hsave)hFlush()});
+const hDefault=()=>({users:{},tokens:{},global:[],dms:{},seq:0,adminName:'Admin'});
+function hLoad(){let d=null;try{d=JSON.parse(ls.get('wd_hostdb'))}catch(e){}HDB=Object.assign(hDefault(),d||{})}
+const hPub=id=>id=='@admin'?{id,name:HDB.adminName,color:'#dc2626',admin:true}:{id,name:HDB.users[id].name,color:HDB.users[id].color};
+async function H(p,m,d,tok,local){d=d&&typeof d=='object'?d:{};const U=HDB.users;
+ if(p=='/api/ping')return[200,{ok:1,host:1}];
+ if(p=='/api/signup'||p=='/api/login'){const name=String(d.name||'').trim(),id=name.toLowerCase(),pw=String(d.password||'');
+  if(p=='/api/signup'){if(!/^[a-z0-9_]{2,20}$/.test(id)||/^admin/.test(id))return[400,{error:'Username: 2-20 letters, numbers or underscores, and not starting with "admin".'}];
+   if(pw.length<6)return[400,{error:'Password must be at least 6 characters.'}];if(U[id])return[409,{error:'That username is taken.'}];
+   const salt=rnd(16);U[id]={name,color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:'#2563eb',salt,hash:await hashPw(pw,salt)};const t=rnd(24);HDB.tokens[t]=id;hSave();return[200,{token:t,user:hPub(id)}]}
+  const f=fails[id]=fails[id]||{n:0,t:0};if(f.n>=8&&Date.now()-f.t<30000)return[429,{error:'Too many attempts. Wait 30 seconds.'}];
+  const us=U[id];if(!us)return[401,{error:'No account with that username.'}];
+  if(await hashPw(pw,us.salt)!==us.hash){f.n++;f.t=Date.now();return[401,{error:'Wrong password.'}]}
+  f.n=0;if(us.banned)return[403,{error:'You are banned from this host.'+(us.reason?' Reason: '+us.reason:'')}];
+  const t=rnd(24);HDB.tokens[t]=id;hSave();return[200,{token:t,user:hPub(id)}]}
+ const me=local?'@admin':HDB.tokens[tok];
+ if(!me||(me!='@admin'&&!U[me]))return[401,{error:'Not signed in.'}];
+ if(me!='@admin'&&U[me].banned)return[403,{error:'You are banned from this host.'+(U[me].reason?' Reason: '+U[me].reason:'')}];
+ seen[me]=Date.now();
+ if(p=='/api/me')return[200,hPub(me)];
+ if(p=='/api/users')return[200,['@admin',...Object.keys(U)].map(hPub)];
+ if(p=='/api/password'&&m=='POST'){if(me=='@admin')return[400,{error:'The admin has no password.'}];const us=U[me];
+  if(await hashPw(String(d.old||''),us.salt)!==us.hash)return[401,{error:'Current password is wrong.'}];if(String(d.new||'').length<6)return[400,{error:'New password must be 6+ characters.'}];
+  us.salt=rnd(16);us.hash=await hashPw(String(d.new),us.salt);hSave();return[200,{ok:1}]}
+ let list=null;
+ if(p=='/api/global')list=HDB.global;
+ else if(p.startsWith('/api/dm/')){const peer=decodeURIComponent(p.slice(8)).toLowerCase();if(peer!='@admin'&&!U[peer])return[404,{error:'No such user.'}];const k=[me,peer].sort().join('|');list=HDB.dms[k]=HDB.dms[k]||[]}
+ if(list){if(m=='POST'){const text=String(d.text||'').slice(0,500).trim();if(!text)return[400,{error:'Empty message.'}];list.push({id:++HDB.seq,from:me,text,t:Date.now()});if(list.length>500)list.splice(0,list.length-500);hSave();return[200,{ok:1}]}return[200,list.slice(-100)]}
+ return[404,{error:'Not found.'}]}
+const HA={
+ dropTokens(id){for(const t in HDB.tokens)if(HDB.tokens[t]==id)delete HDB.tokens[t]},
+ ban(id,b,reason){const u=HDB.users[id];if(!u)return;u.banned=!!b;u.reason=b?String(reason||'').slice(0,100):'';hSave()},
+ async pw(id,pw){const u=HDB.users[id];u.salt=rnd(16);u.hash=await hashPw(pw,u.salt);HA.dropTokens(id);hSave()},
+ del(id){delete HDB.users[id];HA.dropTokens(id);hSave()},
+ say(text){HDB.global.push({id:++HDB.seq,from:'@admin',text:String(text).slice(0,500),t:Date.now()});hSave()}};
+async function startHost(code){code=String(code);if(code.length<4)throw new Error('Admin code must be at least 4 characters.');
+ if(!await getRoom())throw new Error('Hosting only works when this page is opened as a Claude artifact.');
+ if(R!==SH)try{if(!await (await claude.use('user')).canEdit())throw 0}catch(e){throw new Error('Only the artifact owner (or an editor) can host.')}
+ hLoad();if(HDB.ah){if(await hashPw(code,HDB.as)!==HDB.ah)throw new Error('Wrong admin code.')}else{HDB.as=rnd(16);HDB.ah=await hashPw(code,HDB.as);hFlush()}
+ const kp=await crypto.subtle.generateKey(ecdh,false,['deriveKey']);HPRIV=kp.privateKey;HPUB=ab2b(await crypto.subtle.exportKey('raw',kp.publicKey));
+ MODE='host';TOK=null;const here=()=>R.emit('here',{k:HPUB}).catch(()=>{});R.on('hello',here);hearBig('req',hServe);here();
+ enter({id:'@admin',name:HDB.adminName,color:'#dc2626'});$('#modeb').textContent='🛡️ Hosting for everyone'}
+function admApp(el){el.style.overflow='auto';el.style.padding='10px';let sure=null;const st=m=>{const s=el.querySelector('#ast');if(s)s.textContent=m};
+ const draw=()=>{const us=Object.entries(HDB.users),on=id=>seen[id]&&Date.now()-seen[id]<8000;
+  el.innerHTML='<div class="note">Users ('+us.length+'). Passwords are stored hashed: you can reset them but not read them.</div>'+
+  (us.map(([id,u])=>'<div class="slot" data-id="'+esc(id)+'"><b>'+esc(u.name)+'</b> <span class="note">@'+esc(id)+(on(id)?' · online':'')+(u.banned?' · BANNED':'')+'</span><div class="row" style="border:0;padding:6px 0 0;flex-wrap:wrap"><input placeholder="new name / new password / ban reason" style="flex:1 1 100%"><button data-a="rn">Rename</button><button data-a="pw">Set password</button><button data-a="ban">'+(u.banned?'Unban':'Ban')+'</button><button data-a="del">Delete</button></div></div>').join('')||'<div class="note">No users yet.</div>')+
+  '<div class="note" style="margin-top:10px">Global chat</div><div class="row" style="border:0;padding:0"><input id="say" placeholder="Announcement as '+esc(HDB.adminName)+'"><button data-a="say">Send</button><button data-a="clr">Clear chat</button></div>'+
+  HDB.global.slice(-12).map(m=>'<div class="note">'+esc(uname(m.from))+': '+esc(m.text.slice(0,60))+' <a href="#" data-a="dm" data-m="'+m.id+'">delete</a></div>').join('')+
+  '<div class="note" style="margin-top:10px">Admin display name</div><div class="row" style="border:0;padding:0"><input id="an" value="'+esc(HDB.adminName)+'"><button data-a="an">Save</button></div>'+
+  (R===SH?'<div class="note" style="margin-top:10px">Add a device by code</div><textarea id="jc" placeholder="Paste a device join code" style="display:block;width:100%;height:54px;border:1px solid var(--bd);font-size:11px"></textarea><div class="row" style="border:0;padding:4px 0"><button data-a="jc">Make reply code</button><button data-a="cpj">Copy reply</button></div><textarea id="jr" readonly placeholder="Reply code appears here" style="display:block;width:100%;height:54px;border:1px solid var(--bd);font-size:11px"></textarea>':'')+
+  '<div class="note" style="margin-top:10px">Backup (importing replaces everything)</div><div class="row" style="border:0;padding:0"><button data-a="exp">Export</button><input type="file" id="imp" accept=".json"></div><div class="note" id="ast"></div><button data-a="rf">Refresh</button>';
+  el.querySelector('#imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||typeof j.users!=='object')throw 0;HDB=Object.assign(hDefault(),j);hSave();draw();st('Imported.')}catch(x){st('That file is not a valid backup.')}}};
+ el.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const a=b.dataset.a,row=b.closest('[data-id]'),id=row&&row.dataset.id,v=row?row.querySelector('input').value.trim():'';
+  if(a=='jc'){hJoin(el.querySelector('#jc').value.trim()).then(r=>{el.querySelector('#jr').value=r;st('Send the reply code back to that device.')}).catch(x=>st('Bad code: '+x.message));return}
+  if(a=='cpj'){const t=el.querySelector('#jr');t.select();try{document.execCommand('copy')}catch(x){}return}
+  if((a=='del'||a=='clr'||(a=='ban'&&!HDB.users[id].banned))){const k=a+id;if(sure!==k){sure=k;b.textContent='Sure?';return}}sure=null;let msg='';
+  if(a=='rn'){if(!/^[A-Za-z0-9_ ]{2,20}$/.test(v))msg='Names: 2-20 letters, numbers, spaces or _.';else{HDB.users[id].name=v;hSave()}}
+  else if(a=='pw'){if(v.length<6)msg='Password must be 6+ characters.';else{await HA.pw(id,v);msg='Password changed. They were signed out.'}}
+  else if(a=='ban')HA.ban(id,!HDB.users[id].banned,v);else if(a=='del')HA.del(id);
+  else if(a=='say'){const t=el.querySelector('#say').value.trim();if(t)HA.say(t)}
+  else if(a=='clr'){HDB.global=[];hSave()}else if(a=='dm'){HDB.global=HDB.global.filter(m=>m.id!=b.dataset.m);hSave()}
+  else if(a=='an'){const n=el.querySelector('#an').value.trim();if(/^[A-Za-z0-9_ ]{2,20}$/.test(n)){HDB.adminName=n;profiles['@admin'].name=n;hSave()}else msg='Names: 2-20 letters, numbers, spaces or _.'}
+  else if(a=='exp'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(HDB)],{type:'application/json'}));l.download='webdesk-backup.json';l.click();msg='Backup downloaded (if your viewer allows downloads).'}
+  await refreshUsers();draw();if(msg)st(msg)};
+ draw();return()=>{}}
+function kicked(msg){signOut(msg||'You were signed out.')}
+const S=Object.assign({theme:'auto',accent:'#2563eb',wp:'linear-gradient(135deg,#1d4ed8,#7c3aed)',proxies:[],sel:-1},(()=>{try{return JSON.parse(ls.get('wd_set')||'{}')}catch(e){return{}}})());
+if(!Array.isArray(S.proxies))S.proxies=[];
+function applySet(){const r=document.documentElement;r.setAttribute('data-theme',S.theme=='auto'?'':S.theme);r.style.setProperty('--acc',S.accent);$('#desk').style.background=S.wp;$('#auth').style.background=S.wp;ls.set('wd_set',JSON.stringify(S))}
+function tab(up){$('#pin').style.display=up?'none':'';$('#pup').style.display=up?'':'none';$('#tin').className=up?'':'on';$('#tup').className=up?'on':'';err()}
+$('#tin').onclick=()=>tab(0);$('#tup').onclick=()=>tab(1);
+const norm=u=>{u=(u||'').trim().replace(/\/+$/,'');return u&&!/^https?:\/\//.test(u)?(/^(localhost|127\.|192\.168\.|10\.)/.test(u)?'http://':'https://')+u:u};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function boot(){
+ ls.del('wd_base');await connect();TOK=ls.get(TOKKEY);if(TOK&&MODE=='p2p'){try{enter(await api('/api/me'))}catch(e){TOK=null;ls.del(TOKKEY)}}
+ setInterval(()=>{if(MODE=='none'&&!connecting&&$('#auth').style.display!='none')connect()},10000)}
+async function ping(){$('#conn').textContent='Connecting…';await getRoom();$('#manlink').style.display=R===SH?'':'none';return true}
+const hostOnline=()=>new Promise(ok=>{const off=R.on('here',m=>{off();ok(String((m.data||{}).k||''))});R.emit('hello',{}).catch(()=>{});setTimeout(()=>{off();ok('')},4000)});
+let connecting=false;
+async function connect(){if(MODE=='host')return true;connecting=true;try{return await connect0()}finally{connecting=false}}
+async function connect0(){MODE='none';TOKKEY='wd_tok_p';CH=null;const ok=await ping();
+ if(ok){try{if(await hostOnline()){$('#conn').textContent='Joining the admin host…';await p2pConnect();MODE='p2p';$('#conn').textContent='Connected to the admin host. Your account lives on it.';$('#modeb').textContent='🔗 Admin host'}else $('#conn').textContent='No admin host is online right now. Ask the admin to start hosting. This page will join automatically when they do.'}catch(e){MODE='none';$('#conn').textContent='Could not join the admin host ('+e.message+'). Trying again soon.'}}
+ return ok}
+const netErr=e=>e.message;
+let busy=false;
+async function doLogin(){if(connecting)return err('Still connecting. Try again in a moment.');if(MODE!='p2p')return err('No admin host is online right now.');if(busy)return;busy=true;err('Signing in…');try{const r=await api('/api/login','POST',{name:$('#lu').value,password:$('#lp').value});TOK=r.token;if($('#rm').checked)ls.set(TOKKEY,TOK);err();enter(r.user)}catch(e){err(netErr(e))}busy=false}
+async function doSignup(){if(connecting)return err('Still connecting. Try again in a moment.');if(MODE!='p2p')return err('No admin host is online right now.');if(busy)return;if($('#pw').value!==$('#pw2').value)return err('Passwords do not match.');busy=true;err('Creating account…');try{const r=await api('/api/signup','POST',{name:$('#un').value,password:$('#pw').value,color:$('#uc').value});TOK=r.token;ls.set(TOKKEY,TOK);err();enter(r.user)}catch(e){err(netErr(e))}busy=false}
+$('#bh').addEventListener('click',async()=>{if(busy)return;busy=true;err('Starting host…');try{await startHost($('#ac').value.trim());err()}catch(e){err(netErr(e))}busy=false});$('#ac').addEventListener('keydown',e=>{if(e.key=='Enter')$('#bh').click()});
+$('#goin').addEventListener('click',doLogin);$('#mk').addEventListener('click',doSignup);
+['lu','lp'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key=='Enter')doLogin()}));['un','pw','pw2'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key=='Enter')doSignup()}));
+async function refreshUsers(){try{(await api('/api/users')).forEach(u=>profiles[u.id]=u)}catch(e){}}
+function enter(u){uid=u.id;me=u;profiles[uid]=u;refreshUsers();userIv=setInterval(refreshUsers,5000);$('#auth').style.display='none';$('#desk').style.display='block';if(!$('#icons').children.length)setup()}
+function signOut(msg){if(MODE=='host'){location.reload();return}TOK=null;uid=null;me=null;ls.del(TOKKEY);clearInterval(userIv);document.querySelectorAll('.win').forEach(w=>w.remove());document.querySelectorAll('#task button:not(#out):not(#fs)').forEach(b=>b.remove());$('#desk').style.display='none';$('#auth').style.display='flex';$('#lp').value='';err(msg)}
+$('#out').onclick=()=>signOut();
+const apps={chat:{t:'🌍 Global Chat',i:'🌍',w:340,h:420,f:chatApp},dm:{t:'💬 Messages',i:'💬',w:340,h:440,f:dmApp},web:{t:'🌐 Browser',i:'🌐',w:560,h:420,f:webApp},calc:{t:'🧮 Calculator',i:'🧮',w:260,h:380,f:calcApp},note:{t:'📝 Notes',i:'📝',w:300,h:300,f:noteApp},adm:{t:'🛡️ Admin',i:'🛡️',w:420,h:520,f:admApp},set:{t:'⚙️ Settings',i:'⚙️',w:340,h:440,f:setApp}};
+function setup(){for(const k in apps){if(k=='adm'&&MODE!='host')continue;const a=apps[k],d=document.createElement('div');d.className='ic';d.innerHTML='<b>'+a.i+'</b>'+a.t.slice(3);d.onclick=()=>openApp(k);$('#icons').appendChild(d)}}
+function openApp(k){const a=apps[k],w=document.createElement('div');w.className='win';const W=Math.min(a.w,innerWidth-10),H=Math.min(a.h,innerHeight-80);
+ w.style.cssText=`width:${W}px;height:${H}px;left:${Math.max(5,Math.min(110+wc*24,innerWidth-W-5))}px;top:${40+wc*24%200}px;z-index:${++z}`;wc++;
+ w.innerHTML=`<div class="tb"><b>${a.t}</b><div><span class="mx" title="Maximize">□</span><span class="cx" title="Close">✕</span></div></div><div class="body"></div>`;$('#desk').appendChild(w);
+ const tb=w.firstChild,cleanup=a.f(w.lastChild)||(()=>{});
+ const tbtn=document.createElement('button');tbtn.textContent=a.i+' '+a.t.slice(3);tbtn.onclick=()=>{w.style.display=w.style.display=='none'?'flex':'none';w.style.zIndex=++z};$('#task').appendChild(tbtn);
+ let max=false,prev='';const mx=tb.querySelector('.mx'),toggle=()=>{if(!max){prev=w.style.cssText;w.style.cssText='left:0;top:env(safe-area-inset-top,0px);width:100%;height:auto;bottom:calc(46px + env(safe-area-inset-bottom,0px))';w.classList.add('max');mx.textContent='❐'}else{w.style.cssText=prev;w.classList.remove('max');mx.textContent='□'}max=!max;w.style.zIndex=++z};
+ mx.onclick=toggle;tb.ondblclick=e=>{if(e.target.tagName!=='SPAN')toggle()};
+ tb.querySelector('.cx').onclick=()=>{cleanup();w.remove();tbtn.remove()};w.onpointerdown=()=>w.style.zIndex=++z;
+ tb.onpointerdown=e=>{if(e.target.tagName=='SPAN'||max)return;const dx=e.clientX-w.offsetLeft,dy=e.clientY-w.offsetTop;tb.setPointerCapture(e.pointerId);
+  tb.onpointermove=m=>{w.style.left=Math.max(0,m.clientX-dx)+'px';w.style.top=Math.max(0,m.clientY-dy)+'px'};tb.onpointerup=()=>tb.onpointermove=null}}
+function msgView(el,onSend){el.innerHTML='<div class="msgs"></div><div class="row"><input placeholder="Type a message…"><button class="p">Send</button></div>';
+ const i=el.querySelector('input'),go=()=>{const v=i.value.trim();if(v){onSend(v);i.value=''}};el.querySelector('button').onclick=go;i.onkeydown=e=>{if(e.key=='Enter')go()};
+ return docs=>{const box=el.querySelector('.msgs');box.innerHTML='';docs.forEach(m=>{const d=document.createElement('div');d.className='m'+(m.from==uid?' me':'');const s=document.createElement('small');s.textContent=uname(m.from);d.appendChild(s);d.appendChild(document.createTextNode(m.text));box.appendChild(d)});box.scrollTop=1e9}}
+function poller(el,path){let last=-1,poll;const draw=msgView(el,t=>api(path,'POST',{text:t}).then(()=>poll()).catch(e=>alert('Could not send: '+e.message)));
+ poll=async()=>{try{const m=await api(path),sig=m.length?m[m.length-1].id:0;if(sig!==last){last=sig;draw(m)}}catch(e){}};poll();const iv=setInterval(poll,2000);return()=>clearInterval(iv)}
+function chatApp(el){return poller(el,'/api/global')}
+function dmApp(el){let stop=null,lv=null;const draw=()=>{const pl=el.querySelector('#pl');if(!pl)return;const ids=Object.keys(profiles).filter(i=>i!==uid),sig=ids.join(',');if(pl.dataset.sig===sig)return;pl.dataset.sig=sig;pl.innerHTML='';
+  ids.forEach(i=>{const b=document.createElement('button');b.textContent='● '+profiles[i].name;b.style.color=profiles[i].color;b.onclick=()=>chat(i);pl.appendChild(b)});if(!ids.length)pl.innerHTML='<div class="note">No other users yet. Invite a friend to sign up!</div>'};
+ const list=()=>{if(stop)stop();stop=null;el.innerHTML='<div class="note">Pick someone to message:</div><div class="msgs" id="pl"></div>';draw();refreshUsers().then(draw);clearInterval(lv);lv=setInterval(()=>refreshUsers().then(draw),3000)};
+ const chat=p=>{clearInterval(lv);el.innerHTML='<div class="row" style="border:0;border-bottom:1px solid var(--bd)"><button>← Back</button><b style="align-self:center"></b></div><div style="flex:1;display:flex;flex-direction:column;min-height:0"></div>';
+  el.querySelector('b').textContent=uname(p);el.querySelector('button').onclick=list;stop=poller(el.lastChild,'/api/dm/'+encodeURIComponent(p))};
+ list();return()=>{clearInterval(lv);stop&&stop()}}
+function webApp(el){el.innerHTML='<div class="row" style="border:0"><select></select><input placeholder="Search or enter a URL"><button class="p">Go</button></div><iframe sandbox="allow-scripts allow-forms allow-popups"></iframe><div class="note"></div>';
+ const sl=el.querySelector('select'),i=el.querySelector('input'),f=el.querySelector('iframe'),n=el.querySelector('.note');sl.style.cssText='width:auto;border:1px solid var(--bd);background:var(--box);color:var(--text);border-radius:8px';
+ sl.innerHTML='<option value="-1">Direct</option>'+S.proxies.map((p,k)=>'<option value="'+k+'">'+esc(p.n)+'</option>').join('');sl.value=S.sel<S.proxies.length?S.sel:-1;sl.onchange=()=>{S.sel=+sl.value;applySet()};
+ const go=()=>{let u=i.value.trim();const px=S.proxies[+sl.value];if(!u)return;
+  const isUrl=/^https?:\/\//.test(u)||/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(u);
+  if(!isUrl)u=(px?'https://duckduckgo.com/html/?q=':'https://en.wikipedia.org/w/index.php?search=')+encodeURIComponent(u);else if(!/^https?:\/\//.test(u))u='https://'+u;
+  f.src=px?px.u.replace(/\/+$/,'')+'/?url='+encodeURIComponent(u):u;n.textContent=(px?'Loading via '+px.n:'Loading directly')+'… (first load can be slow)'};
+ f.onload=()=>{n.textContent=sl.value=='-1'?'Direct mode.':'Via '+S.proxies[+sl.value].n+'.'};
+ el.querySelector('button').onclick=go;i.onkeydown=e=>{if(e.key=='Enter')go()};n.textContent=S.proxies.length?'Pick a proxy on the left.':'Direct mode: many sites block frames. Add a proxy in Settings.'}
+function calcApp(el){let s='';el.innerHTML='<div id="cd">0</div><div class="calc"></div>';const d=el.querySelector('#cd'),g=el.querySelector('.calc');
+ '7 8 9 / 4 5 6 * 1 2 3 - C 0 . + ( ) ⌫ ='.split(' ').forEach(k=>{const b=document.createElement('button');b.textContent=k;if(k=='=')b.className='p';b.onclick=()=>{if(k=='C')s='';else if(k=='⌫')s=s.slice(0,-1);else if(k=='='){try{if(/^[0-9+\-*/.() ]+$/.test(s))s=String(+Function('"use strict";return ('+s+')')().toFixed(10))}catch(e){s='Error'}}else s=(s=='Error'?'':s)+k;d.textContent=s||'0'};g.appendChild(b)})}
+function noteApp(el){el.innerHTML='<textarea placeholder="Write something…"></textarea>';const t=el.firstChild;t.value=ls.get('wd_note_'+uid)||'';t.oninput=()=>ls.set('wd_note_'+uid,t.value)}
+function setApp(el){const wps={Ocean:'linear-gradient(135deg,#1d4ed8,#7c3aed)',Sunset:'linear-gradient(135deg,#f97316,#db2777)',Forest:'linear-gradient(135deg,#065f46,#10b981)',Night:'#0f172a',Slate:'#475569'};
+ el.style.overflow='auto';el.style.padding='12px';el.innerHTML='<label class="note">Theme</label><div class="row" style="border:0;padding:0 0 8px" id="th"></div><label class="note">Accent color</label><input type="color" id="ac" style="height:38px;padding:2px"><label class="note">Wallpaper</label><div class="row" style="border:0;padding:0 0 8px;flex-wrap:wrap" id="wp"></div><label class="note">Proxies</label><div id="pl"></div><div class="row" style="border:0;padding:0"><input id="pn" placeholder="Name"><input id="pu" placeholder="https://..."><button id="pa">Add</button></div><label class="note">Change password</label><input id="op" type="password" placeholder="Current password"><input id="np" type="password" placeholder="New password (6+)" style="margin-top:4px"><button id="cp" style="margin-top:4px">Change password</button><div class="note" id="st"></div>';
+ const st=m=>el.querySelector('#st').textContent=m;
+ ['auto','light','dark'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{S.theme=t;applySet()};el.querySelector('#th').appendChild(b)});
+ Object.entries(wps).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{S.wp=v;applySet()};el.querySelector('#wp').appendChild(b)});
+ const ac=el.querySelector('#ac');ac.value=S.accent;ac.oninput=()=>{S.accent=ac.value;applySet()};
+ const rp=()=>{const pl=el.querySelector('#pl');pl.innerHTML='';if(!S.proxies.length)pl.innerHTML='<div class="note">No proxies yet.</div>';S.proxies.forEach((p,i)=>{const r=document.createElement('div');r.className='row';r.style.cssText='border:0;padding:2px 0';const u=document.createElement('button');u.textContent=(S.sel==i?'✓ ':'')+p.n;u.style.flex='1';u.onclick=()=>{S.sel=S.sel==i?-1:i;applySet();rp()};const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{S.proxies.splice(i,1);S.sel=-1;applySet();rp()};r.append(u,x);pl.appendChild(r)})};rp();
+ el.querySelector('#pa').onclick=()=>{const n=el.querySelector('#pn').value.trim(),u=el.querySelector('#pu').value.trim();if(!n||!/^https?:\/\//.test(u))return st('Enter a name and a URL starting with https://');S.proxies.push({n,u});S.sel=S.proxies.length-1;applySet();rp();el.querySelector('#pn').value=el.querySelector('#pu').value='';st('Added and selected.')};
+ el.querySelector('#cp').onclick=async()=>{try{await api('/api/password','POST',{old:el.querySelector('#op').value,new:el.querySelector('#np').value});st('Password changed.')}catch(e){st(e.message)}}}
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+const cp=id=>{const t=$('#'+id);t.select();try{document.execCommand('copy')}catch(e){}};
+let MPC=null;
+async function mkOffer(){if(!window.RTCPeerConnection){$('#mo').value='Device codes need WebRTC, which this viewer blocks.';return}
+ MPC=new RTCPeerConnection(cfg);MPC.dc=MPC.createDataChannel('wd');await MPC.setLocalDescription(await MPC.createOffer());await gathered(MPC);$('#mo').value=b64(MPC.localDescription)}
+$('#mj').onclick=async()=>{try{await MPC.setRemoteDescription(unb64($('#ma').value.trim()));const dc=MPC.dc;await new Promise((ok,no)=>{if(dc.readyState=='open')return ok();dc.onopen=ok;setTimeout(()=>no(new Error('no link')),20000)});SH.add(dc);err();await connect()}catch(e){err('Could not connect: '+e.message)}};
+async function hJoin(code){if(!window.RTCPeerConnection)throw new Error('WebRTC is blocked here');const pc=new RTCPeerConnection(cfg);pc.ondatachannel=e=>{const dc=e.channel,go=()=>SH.add(dc);dc.readyState=='open'?go():dc.onopen=go};
+ await pc.setRemoteDescription(unb64(code));await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);return b64(pc.localDescription)}
+applySet();boot();
+</script></body></html>
